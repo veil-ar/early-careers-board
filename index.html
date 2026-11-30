@@ -97,7 +97,7 @@ function render(){
   return `<li class="${n!==null&&n<0?"closed":""}"><a class="row" href="${safe(l.url)}" target="_blank" rel="noopener noreferrer"><div><div class="co">${esc(l.company)}</div><div class="pg">${esc(l.programme)}</div></div><div class="when">${when}</div><div class="meta"><span>${esc(l.type)}</span>${l.category?`<span>${esc(l.category)}</span>`:""}${l.location?`<span>${esc(l.location.split(";")[0])}</span>`:""}<span>${elig(l.eligibility)}</span>${/^yes/i.test(l.visa)?"<span>sponsors visa</span>":""}${l.linkCheck==="possibly closed"?'<span class="warn">may be closed</span>':""}</div></a></li>`}).join("");
  $("#empty").hidden=rows.length>0;
 }
-fetch("data/listings.json").then(r=>r.json()).then(j=>{
+fetch("data/listings.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{
  data=j.listings;
  const open=data.filter(l=>!l.closes||days(l.closes)>=0);
  const sp=data.filter(l=>l.type==="Spring Week").length;
