@@ -3,6 +3,7 @@ No keys, no scraping of HTML. Usage: python3 discover.py [--probe]  (probe = rep
 import json, re, subprocess, sys, datetime
 GH = "https://boards-api.greenhouse.io/v1/boards/%s/jobs"
 LV = "https://api.lever.co/v0/postings/%s?mode=json"
+AB = "https://api.ashbyhq.com/posting-api/job-board/%s"
 UA = {"User-Agent": "early-careers-board/0.1"}
 ROLE = re.compile(r"\b(intern(ship)?s?|placement|spring (week|insight)|insight (week|day|programme)|industrial year|year in industry|sandwich)\b", re.I)
 NOT_ROLE = re.compile(r"\b(internal|international|internet)\b", re.I)
@@ -24,19 +25,29 @@ def category(title):
     if re.search(r"software|engineer|developer|backend|frontend|full.?stack|devops|security|platform", t): return "Software Engineering"
     return "Other"
 def run(companies, probe=False):
+    try: prev = json.load(open("data/discovered.json"))["listings"]
+    except (OSError, ValueError): prev = []
     found, ok = [], []
     for c in companies:
-        data = get((GH if c["ats"] == "gh" else LV) % c["slug"])
-        if data is None: continue
-        jobs = data.get("jobs", []) if c["ats"] == "gh" else data
+        src = c["ats"] + ":" + c["slug"]
+        url = {"gh": GH, "lv": LV, "ab": AB}[c["ats"]] % c["slug"]
+        data = get(url)
+        if data is None:
+            found += [p for p in prev if p.get("source") == src]  # fetch failed: keep last known postings
+            continue
         ok.append(c["slug"])
+        jobs = data.get("jobs", []) if c["ats"] in ("gh", "ab") else data
         for j in jobs:
-            if c["ats"] == "gh": title, loc, url = j["title"], (j.get("location") or {}).get("name", ""), j["absolute_url"]
-            else: title, loc, url = j["text"], (j.get("categories") or {}).get("location", ""), j["hostedUrl"]
+            if c["ats"] == "gh": title, loc, link = j["title"], (j.get("location") or {}).get("name", ""), j["absolute_url"]
+            elif c["ats"] == "ab":
+                if not j.get("isListed", True): continue
+                title, link = j["title"], j["jobUrl"]
+                loc = "; ".join([j.get("location") or ""] + [(x.get("location") if isinstance(x, dict) else str(x)) or "" for x in j.get("secondaryLocations") or []])
+            else: title, loc, link = j["text"], (j.get("categories") or {}).get("location", ""), j["hostedUrl"]
             if keep(title, loc):
                 found.append({"type": kind(title), "category": category(title), "company": c["name"], "programme": title,
-                              "eligibility": "", "opens": None, "closes": None, "visa": "", "url": url, "linkCheck": "ok",
-                              "location": loc, "source": c["ats"] + ":" + c["slug"]})
+                              "eligibility": "", "opens": None, "closes": None, "visa": "", "url": link, "linkCheck": "ok",
+                              "location": loc, "source": src})
     return found, ok
 if __name__ == "__main__":
     cos = json.load(open("data/companies.json"))
