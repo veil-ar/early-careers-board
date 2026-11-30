@@ -94,7 +94,7 @@ function render(){
  $("#list").innerHTML=rows.map(l=>{
   const n=l.closes?days(l.closes):null;
   const when=l.closes?(n<0?"<span>closed "+fmt(l.closes)+"</span>":"<b>closes "+fmt(l.closes)+"</b><br><span "+(n<=14?'class="warn"':"")+">"+n+" day"+(n===1?"":"s")+" left</span>"):"<span>rolling / date not stated</span>";
-  return `<li class="${n!==null&&n<0?"closed":""}"><a class="row" href="${safe(l.url)}" target="_blank" rel="noopener noreferrer"><div><div class="co">${esc(l.company)}</div><div class="pg">${esc(l.programme)}</div></div><div class="when">${when}</div><div class="meta"><span>${esc(l.type)}</span>${l.category?`<span>${esc(l.category)}</span>`:""}${l.location?`<span>${esc(l.location.split(";")[0])}</span>`:""}<span>${elig(l.eligibility)}</span>${/^yes/i.test(l.visa)?"<span>sponsors visa</span>":""}${l.linkCheck==="possibly closed"?'<span class="warn">may be closed</span>':""}</div></a></li>`}).join("");
+  return `<li class="${n!==null&&n<0?"closed":""}"><a class="row" href="${safe(l.url)}" target="_blank" rel="noopener noreferrer"><div><div class="co">${esc(l.company)}</div><div class="pg">${esc(l.programme)}</div></div><div class="when">${when}</div><div class="meta"><span>${esc(l.type)}</span>${l.category&&l.category!==l.type?`<span>${esc(l.category)}</span>`:""}${l.location?`<span>${esc(l.location.split(";")[0])}</span>`:""}<span>${elig(l.eligibility)}</span>${/^yes/i.test(l.visa)?"<span>sponsors visa</span>":""}${l.linkCheck==="possibly closed"?'<span class="warn">may be closed</span>':""}</div></a></li>`}).join("");
  $("#empty").hidden=rows.length>0;
 }
 fetch("data/listings.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{
