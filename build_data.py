@@ -68,7 +68,10 @@ def start_of(x):
     if x["type"] == "Spring Week" or _re.search(r"spring|insight|\b(jan|feb|mar|apr)[a-z]*\b", t): return "early"
     if _re.search(r"summer|\b(jun|jul|aug|sep)[a-z]*\b|autumn|fall|winter|\boct|\bnov|\bdec|placement|industrial|year in industry|2027", t) or x["type"] == "Summer Internship": return "later"
     return "unknown"
-for x in out: x["start"] = start_of(x)
+for x in out:
+    x["start"] = start_of(x)
+    _t = x["programme"] + " " + x.get("location", "")
+    x["region"] = "Ireland" if (_re.search(r"\b(dublin|cork|galway)\b", _t, _re.I) or (_re.search(r"\bireland\b", _t, _re.I) and not _re.search(r"\b(uk|northern ireland|belfast)\b", _t, _re.I))) else "UK"
 out.sort(key=lambda x: (x["closes"] is None, x["closes"] or "", x["company"]))
 json.dump({"updated": datetime.date.today().isoformat(), "listings": out}, open("data/listings.json", "w"), indent=1)
 print(len(out), "listings (", len(disc), "live-feed );", sum(1 for x in out if x["closes"]), "with closing date")
