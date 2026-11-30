@@ -60,6 +60,15 @@ out = [x for x in out if x["company"].lower() not in live] + disc
 manual = json.load(open("data/manual.json"))
 have = {(x["company"].lower(), x["url"]) for x in out}
 out += [m for m in manual if (m["company"].lower(), m["url"]) not in have]
+import re as _re
+def start_of(x):
+    t = (x["programme"] + " " + x["type"]).lower()
+    if "2028" in t: return "2028"
+    if _re.search(r"summer|autumn|fall|winter|placement|industrial|year in industry", t) and not _re.search(r"spring|insight", t): return "later"
+    if x["type"] == "Spring Week" or _re.search(r"spring|insight|\b(jan|feb|mar|apr)[a-z]*\b", t): return "early"
+    if _re.search(r"summer|\b(jun|jul|aug|sep)[a-z]*\b|autumn|fall|winter|\boct|\bnov|\bdec|placement|industrial|year in industry|2027", t) or x["type"] == "Summer Internship": return "later"
+    return "unknown"
+for x in out: x["start"] = start_of(x)
 out.sort(key=lambda x: (x["closes"] is None, x["closes"] or "", x["company"]))
 json.dump({"updated": datetime.date.today().isoformat(), "listings": out}, open("data/listings.json", "w"), indent=1)
 print(len(out), "listings (", len(disc), "live-feed );", sum(1 for x in out if x["closes"]), "with closing date")
