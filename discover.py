@@ -9,7 +9,7 @@ ROLE = re.compile(r"\b(intern(ship)?s?|placement|spring (week|insight)|insight (
 NOT_ROLE = re.compile(r"\b(internal|international|internet)\b", re.I)
 UK = re.compile(r"\b(uk|united kingdom|england|scotland|wales|london|manchester|edinburgh|cambridge|oxford|bristol|leeds|birmingham|glasgow|belfast|cardiff|reading|remote.*(uk|europe|emea))\b", re.I)
 def get(url):
-    r = subprocess.run(["curl", "-sS", "-m", "40", "--retry", "2", "-A", UA["User-Agent"], "-w", "\n%{http_code}", url], capture_output=True, text=True)
+    r = subprocess.run(["curl", "-sS", "-m", "40", "--retry", "2", "-A", UA["User-Agent"], "-w", "\n%{http_code}", url], capture_output=True, text=True, errors="replace")
     body, _, code = r.stdout.rpartition("\n")
     if code != "200": return None
     try: return json.loads(body)

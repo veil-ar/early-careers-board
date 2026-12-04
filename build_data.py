@@ -45,7 +45,8 @@ if z is not None:
     json.dump(out, open("data/curated.json", "w"), indent=1)
 # Merge live feed (discover.py). A company with live postings replaces its generic tracker rows.
 NAMES = {"janestreet": "Jane Street", "point72": "Point72", "virtu": "Virtu Financial", "graphcore": "Graphcore",
-         "databricks": "Databricks", "deliveroo": "Deliveroo", "stripe": "Stripe", "figma": "Figma", "palantir": "Palantir"}
+         "databricks": "Databricks", "deliveroo": "Deliveroo", "stripe": "Stripe", "figma": "Figma", "palantir": "Palantir",
+         "axontalentcommunity": "Axon", "capstoneinvestmentadvisors": "Capstone", "grahamcapitalmanagement": "Graham Capital Management"}
 try:
     disc = json.load(open("data/discovered.json"))["listings"]
 except FileNotFoundError:
