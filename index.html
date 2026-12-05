@@ -79,13 +79,13 @@ const elig=e=>/^First-Year/.test(e)?"open to first-years":/^No Explicit/.test(e)
 function safe(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:"#"}catch{return"#"}}
 function render(){
  const q=$("#q").value.trim().toLowerCase();
- const isClosed=l=>!!l.closes&&days(l.closes)<0;
+ const isClosed=l=>!!l.closes&&days(l.closes)<=0;
  const rows=data.filter(l=>(on.has("closed")||!isClosed(l))&&[...on].every(k=>FILTERS.find(f=>f.k===k).test(l))&&(!q||(l.company+" "+l.programme+" "+l.category).toLowerCase().includes(q))).sort((a,b)=>isClosed(a)-isClosed(b));
 $("#list").innerHTML=rows.map(l=>{
   const n=l.closes?days(l.closes):null;
-  const when=l.closes?(n<0?"Closed "+fmt(l.closes):fmt(l.closes)+`<span class="sub ${n<=14?"warn":""}">${n} day${n===1?"":"s"} left</span>`):'<span class="sub">Not stated</span>';
+  const when=l.closes?(n<=0?"Closed "+fmt(l.closes):fmt(l.closes)+`<span class="sub ${n<=14?"warn":""}">${n} day${n===1?"":"s"} left</span>`):'<span class="sub">Not stated</span>';
   const place=l.location?l.location.split(";")[0]:l.region==="Ireland"?"Ireland":"";
-  return `<tr class="${n!==null&&n<0?"closed":""}"><td class="co">${esc(l.company)}</td><td><a href="${safe(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.programme)}</a>${place?`<span class="sub">${esc(place)}</span>`:""}${l.linkCheck==="possibly closed"?'<span class="sub warn">May be closed</span>':""}</td><td>${esc(l.type)}${l.category&&l.category!==l.type?`<span class="sub">${esc(l.category)}</span>`:""}</td><td>${elig(l.eligibility)}${/^yes/i.test(l.visa)?'<span class="sub">Sponsors visa</span>':""}</td><td class="when">${when}</td></tr>`}).join("");
+  return `<tr class="${n!==null&&n<=0?"closed":""}"><td class="co">${esc(l.company)}</td><td><a href="${safe(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.programme)}</a>${place?`<span class="sub">${esc(place)}</span>`:""}${l.linkCheck==="possibly closed"?'<span class="sub warn">May be closed</span>':""}</td><td>${esc(l.type)}${l.category&&l.category!==l.type?`<span class="sub">${esc(l.category)}</span>`:""}</td><td>${elig(l.eligibility)}${/^yes/i.test(l.visa)?'<span class="sub">Sponsors visa</span>':""}</td><td class="when">${when}</td></tr>`}).join("");
  $("#stats").textContent=`${rows.length} of ${data.length} listings · updated ${fmt(updated)}`;
  $("#empty").hidden=rows.length>0;
 }

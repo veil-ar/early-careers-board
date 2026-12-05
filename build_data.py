@@ -2,7 +2,7 @@
 Personal columns (status, applied dates, contacts, notes) are never exported."""
 import zipfile, re, csv, json, datetime, sys
 import xml.etree.ElementTree as ET
-SRC = "../internship-tracker/Internship_Tracker_v3.xlsx"
+SRC = "../internship-tracker/Internship_Tracker_v6.xlsx"
 CHK = "../internship-tracker/link_check_2026-11-25.csv"
 M = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 def iso(v):
@@ -37,7 +37,7 @@ if z is not None:
         if http == "404": continue  # dead link: not published
         out.append({
             "type": d.get("A", ""), "category": d.get("B", "") or ("Spring Week" if d.get("A","")=="Spring Week" else ""), "company": d["C"],
-            "programme": d.get("D", ""), "eligibility": d.get("E", ""),
+            "programme": d.get("D", ""), "eligibility": d.get("E", "").replace("Year Restricted", "Penultimate/Final Year Required"),
             "opens": iso(d.get("F")), "closes": iso(d.get("G")),
             "visa": d.get("I", ""), "url": d["T"],
             "linkCheck": "possibly closed" if res.startswith("CLOSED") else ("ok" if res.startswith("LIVE") else "unchecked"),
